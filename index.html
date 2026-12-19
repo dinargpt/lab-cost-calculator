@@ -16,11 +16,10 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-  header{background:linear-gradient(120deg,#0b1020,#113a3a);color:#fff;padding:34px 20px 70px}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
   h1{margin:0 0 8px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.5px}
-  header p{margin:0;max-width:680px;color:#cbd5e1;font-size:16px}
+  header{color:#fff} header p{margin:0;max-width:560px;color:#cbd5e1;font-size:16.5px}
   .controls{display:flex;gap:8px;align-items:center}
   .seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
   .seg button{border:0;background:transparent;color:#e2e8f0;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
@@ -74,6 +73,34 @@
   .method{margin-top:16px;font-size:14px;color:#334155}
   .method summary{cursor:pointer;font-weight:700}
   .method code{background:#f1f5f9;padding:1px 5px;border-radius:5px}
+
+  header{position:relative;overflow:hidden;background:#0b1020;padding:0 0 70px}
+  .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:440px}
+  .hero-txt{padding:40px 20px 30px max(20px,calc((100vw - 1180px)/2 + 20px));position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center}
+  .hero-img{position:relative;background:url('https://images.unsplash.com/photo-1578496480240-32d3e0c04525?w=1400&q=75&auto=format&fit=crop') center/cover no-repeat}
+  .hero-img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1020 0%,rgba(11,16,32,.55) 35%,rgba(11,16,32,0) 70%)}
+  .hero .controls{position:absolute;top:22px;right:22px;z-index:3}
+  .kicker{display:inline-flex;align-items:center;gap:8px;color:#5eead4;font-weight:700;font-size:14px;margin-bottom:14px}
+  .kicker i{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 0 rgba(45,212,191,.7);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+  .float{position:absolute;z-index:3;left:-40px;bottom:46px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:14px;padding:14px 18px;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:rise .8s ease-out both .3s}
+  .float .sub{color:var(--muted)}
+  .float .big{font-size:26px;color:var(--warn)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .drivers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+  .drv{position:relative;border-radius:var(--radius);overflow:hidden;min-height:210px;color:#fff;background:#0b1020 center/cover no-repeat;box-shadow:0 8px 24px rgba(15,23,42,.12);transition:transform .25s}
+  .drv:hover{transform:translateY(-4px)}
+  .drv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,32,.05) 20%,rgba(11,16,32,.88) 100%)}
+  .drv div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+  .drv b{display:block;font-size:30px;letter-spacing:-.5px}
+  .drv span{font-size:14px;opacity:.92}
+  .drv em{display:block;font-style:normal;font-size:12px;opacity:.75;margin-top:2px}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+  .reveal.in{opacity:1;transform:none}
+  .credits{font-size:11.5px;margin-top:6px}
+  .credits a{color:var(--muted);font-weight:400}
+  @media (max-width:900px){.hero{grid-template-columns:1fr}.hero-img{min-height:240px;order:-1}.hero-img::before{background:linear-gradient(0deg,#0b1020 0%,rgba(11,16,32,0) 60%)}.float{left:16px;bottom:16px}.drivers{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-txt{padding:24px 20px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
   footer a{color:var(--brand);font-weight:600;text-decoration:none}
   @media (max-width:900px){.lab{grid-template-columns:1fr 1fr}.grid3,.kpis{grid-template-columns:1fr}.bar{grid-template-columns:100px 1fr 90px}}
@@ -82,10 +109,14 @@
 </head>
 <body>
 <header>
-  <div class="wrap top">
-    <div>
+  <div class="hero">
+    <div class="hero-txt">
+      <div class="kicker"><i></i><span data-i18n="kicker">Free tool for medical laboratories</span></div>
       <h1 data-i18n="title">What does one lab result really cost?</h1>
-      <p data-i18n="tagline">The reagent price on the quote is only part of the story. Controls, calibrations, repeats, waste, the analyser itself and its service contract all end up in the cost of every result. Compare up to three analysers on the number that matters.</p>
+      <p data-i18n="tagline">The reagent price on the quote is only part of the story.</p>
+    </div>
+    <div class="hero-img" role="img" aria-label="Laboratory scientist loading samples into an analyser">
+      <div class="float"><div class="sub" data-i18n="floatLbl">Hidden cost per result</div><div class="big" id="floatVal">+0</div><div class="sub" id="floatSub"></div></div>
     </div>
     <div class="controls">
       <div class="seg" id="lang"><button data-l="en" class="on">EN</button><button data-l="fr">FR</button></div>
@@ -105,9 +136,17 @@
     <div><label data-i18n="years">Depreciation period (years)</label><input type="number" id="years" min="1" step="1"></div>
   </section>
 
-  <section class="grid3" id="analysers"></section>
 
-  <section class="card result">
+  <section class="drivers reveal" id="drivers">
+    <article class="drv" style="background-image:url('https://images.unsplash.com/photo-1614934273187-c83f8780fad9?w=700&q=75&auto=format&fit=crop')"><div><b id="d0">0%</b><span data-i18n="dReag">Reagents on the quote</span><em data-i18n="dReagSub">What everyone compares</em></div></article>
+    <article class="drv" style="background-image:url('https://images.unsplash.com/photo-1655210913810-33acfa96d1e6?w=700&q=75&auto=format&fit=crop')"><div><b id="d1">0%</b><span data-i18n="dWaste">Repeats & lost reagent</span><em data-i18n="dWasteSub">Dead volume, expiry, reruns</em></div></article>
+    <article class="drv" style="background-image:url('https://images.unsplash.com/photo-1732690233982-1d4567384ea1?w=700&q=75&auto=format&fit=crop')"><div><b id="d2">0%</b><span data-i18n="dQC">Controls & calibration</span><em data-i18n="dQCSub">Quality you pay every day</em></div></article>
+    <article class="drv" style="background-image:url('https://images.unsplash.com/photo-1602052577122-f73b9710adba?w=700&q=75&auto=format&fit=crop')"><div><b id="d3">0%</b><span data-i18n="dEq">Analyser, service & consumables</span><em data-i18n="dEqSub">The cost behind the bench</em></div></article>
+  </section>
+
+  <section class="grid3 reveal" id="analysers"></section>
+
+  <section class="card result reveal">
     <h3 data-i18n="resTitle">True cost per reportable result</h3>
     <div class="sub" data-i18n="resSub">Everything the lab spends in a year, divided by the results it actually reports.</div>
     <div class="kpis" id="kpis" style="margin-top:14px"></div>
@@ -133,14 +172,15 @@
 <footer>
   <span data-i18n="footer">Built by</span> <a href="https://www.linkedin.com/in/adil-amroune-15874a183">Adil Amroune</a> ·
   <a href="https://github.com/dinargpt">GitHub</a> · <span data-i18n="disclaimer">Example values only. Enter the figures from your own quotes.</span>
+  <div class="credits">Photos: <a href="https://unsplash.com/@nci">National Cancer Institute</a>, <a href="https://unsplash.com/@juliakoblitz">Julia Koblitz</a>, <a href="https://unsplash.com/@setbydaniel">Daniel Dan</a>, <a href="https://unsplash.com/@minarad">Mina Rad</a>, <a href="https://unsplash.com/@trnavskauni">Trnava University</a> on Unsplash</div>
 </footer>
 
 <div class="toast" id="toast"></div>
 
 <script>
 const T = {
-  en:{title:"What does one lab result really cost?",
-    tagline:"The reagent price on the quote is only part of the story. Controls, calibrations, repeats, waste, the analyser itself and its service contract all end up in the cost of every result. Compare up to three analysers on the number that matters.",
+  en:{title:"What does one lab result really cost?",kicker:"Free tool for medical laboratories",floatLbl:"Hidden cost per result",floatSub:(n)=>`on top of the quoted reagent · ${n}`,dReag:"Reagents on the quote",dReagSub:"What everyone compares",dWaste:"Repeats & lost reagent",dWasteSub:"Dead volume, expiry, reruns",dQC:"Controls & calibration",dQCSub:"Quality you pay every day",dEq:"Analyser, service & consumables",dEqSub:"The cost behind the bench",
+    tagline:"The reagent price on the quote is only part of the story. Controls, calibrations, repeats, waste, the analyser and its service contract all end up in every result. Compare up to three analysers on the number that matters.",
     labTitle:"Your laboratory",testsDay:"Patient tests per day",daysYear:"Working days per year",price:"Price charged per test",priceHint:"What the patient or payer pays",years:"Depreciation period (years)",
     gReag:"Reagents",reagent:"Reagent cost per test",waste:"Reagent lost (dead volume, expiry) %",repeat:"Repeat / rerun rate %",cons:"Consumables per test",
     gQC:"Quality",qcDay:"Control tests per day",calMonth:"Calibrations per month",calCost:"Cost per calibration",
@@ -159,7 +199,7 @@ const T = {
       <p><b>True cost per result</b> = total yearly cost ÷ reportable results. <b>Hidden cost</b> = true cost − quoted reagent price.</p>
       <p>All figures stay in your browser. Nothing is sent anywhere.</p>`,
     footer:"Built by",disclaimer:"Example values only. Enter the figures from your own quotes."},
-  fr:{title:"Combien coûte vraiment un résultat d'analyse ?",
+  fr:{title:"Combien coûte vraiment un résultat d'analyse ?",kicker:"Outil gratuit pour les laboratoires",floatLbl:"Coût caché par résultat",floatSub:(n)=>`en plus du prix réactif · ${n}`,dReag:"Réactifs du devis",dReagSub:"Ce que tout le monde compare",dWaste:"Reprises et réactif perdu",dWasteSub:"Volume mort, péremption, reprises",dQC:"Contrôles et calibration",dQCSub:"La qualité se paie chaque jour",dEq:"Automate, maintenance et consommables",dEqSub:"Le coût derrière la paillasse",
     tagline:"Le prix du réactif sur le devis ne dit pas tout. Contrôles, calibrations, reprises, pertes, l'automate lui-même et son contrat de maintenance pèsent sur chaque résultat. Comparez jusqu'à trois automates sur le chiffre qui compte.",
     labTitle:"Votre laboratoire",testsDay:"Tests patients par jour",daysYear:"Jours travaillés par an",price:"Prix facturé par test",priceHint:"Ce que paie le patient ou l'organisme",years:"Durée d'amortissement (ans)",
     gReag:"Réactifs",reagent:"Coût réactif par test",waste:"Réactif perdu (volume mort, péremption) %",repeat:"Taux de reprise %",cons:"Consommables par test",
@@ -307,9 +347,28 @@ function render(rebuild){
   } else {
     ins.innerHTML = t("insightOne")(money(R[0].gap));
   }
+
+  // live drivers & hero card (best analyser)
+  const rb = R[best], tot = rb.total||1;
+  const shares = [rb.parts[0], rb.parts[1], rb.parts[2]+rb.parts[3], rb.parts[4]+rb.parts[5]].map(v=>Math.round(v/tot*100));
+  shares.forEach((v,i)=>animateNum(document.getElementById("d"+i), v, x=>Math.round(x)+"%"));
+  animateNum(document.getElementById("floatVal"), rb.gap, x=>"+"+money(x));
+  document.getElementById("floatSub").textContent = t("floatSub")(S.an[best].name);
   document.getElementById("methodBody").innerHTML = t("method");
   history.replaceState(null,"","#"+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
 }
+
+const _anim = new WeakMap();
+function animateNum(el, to, fmt){
+  if(!el) return;
+  const from = _anim.get(el) ?? 0; _anim.set(el,to);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=fmt(to); return; }
+  const t0 = performance.now(), d = 600;
+  const step = now => { const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,3); el.textContent = fmt(from+(to-from)*e); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.08}) : null;
+document.querySelectorAll(".reveal").forEach(el=> io ? io.observe(el) : el.classList.add("in"));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 ["testsDay","daysYear","price","years"].forEach(k=>document.getElementById(k).addEventListener("input",e=>{S[k]=parseFloat(e.target.value)||0;render(false);}));
