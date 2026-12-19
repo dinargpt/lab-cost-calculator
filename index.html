@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Cost-per-Test Calculator · True cost of a lab result</title>
+<meta name="claude:search" content="A calculator that compares up to three laboratory analysers on the true cost of each reported result. Users enter test volume, reagent prices, controls, calibrations, repeats, waste, equipment and service costs, and see cost per result, hidden costs, margin and payback. Clean teal and white business tool with stacked cost bars, in English and French.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M24 12h16M28 12v16L16 50a4 4 0 0 0 3.5 6h25a4 4 0 0 0 3.5-6L36 28V12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="Compare laboratory analysers on the true cost per reportable result: reagents, controls, calibration, repeats, waste, equipment and service.">
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#0f766e; --brand-2:#14b8a6; --accent:#6366f1; --warn:#b45309; --good:#15803d;
+    --c1:#0f766e; --c2:#14b8a6; --c3:#6366f1; --c4:#a855f7; --c5:#f59e0b; --c6:#94a3b8;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:linear-gradient(120deg,#0b1020,#113a3a);color:#fff;padding:34px 20px 70px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  h1{margin:0 0 8px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.5px}
+  header p{margin:0;max-width:680px;color:#cbd5e1;font-size:16px}
+  .controls{display:flex;gap:8px;align-items:center}
+  .seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;color:#e2e8f0;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
+  .seg button.on{background:#fff;color:#0b1020}
+  select.cur{border-radius:999px;border:0;padding:7px 10px;font-weight:600}
+  main{margin-top:-46px;padding-bottom:40px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);padding:20px}
+  .lab{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}
+  .lab h2{grid-column:1/-1;margin:0;font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--brand)}
+  label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+  input[type=number],input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--brand-2);border-color:transparent}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .an{border-top:5px solid var(--c1)}
+  .an:nth-child(2){border-top-color:var(--c3)}
+  .an:nth-child(3){border-top-color:var(--c5)}
+  .an input.name{font-weight:700;font-size:17px;border:0;padding:4px 0;border-bottom:1px dashed var(--line);border-radius:0;margin-bottom:12px}
+  .group{font-size:11.5px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 8px;opacity:.75}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row2 > div{margin-bottom:8px}
+  .result{margin-top:16px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .kpi{padding:16px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);position:relative}
+  .kpi.best{background:#ecfdf5;border-color:#6ee7b7}
+  .kpi .nm{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+  .badge{font-size:11px;background:var(--good);color:#fff;border-radius:999px;padding:2px 8px;font-weight:700;white-space:nowrap}
+  .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .sub{font-size:12.5px;color:var(--muted)}
+  .lines{margin-top:10px;font-size:13.5px}
+  .lines div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
+  .gap{color:var(--warn);font-weight:700}
+  .pos{color:var(--good);font-weight:700}
+  .neg{color:#b91c1c;font-weight:700}
+  h3{margin:0 0 4px;font-size:18px}
+  .bars{margin-top:14px}
+  .bar{display:grid;grid-template-columns:160px 1fr 110px;gap:10px;align-items:center;margin:10px 0}
+  .bar .track{display:flex;height:28px;border-radius:8px;overflow:hidden;background:#f1f5f9}
+  .bar .track span{height:100%;transition:width .35s}
+  .bar .lbl{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .val{text-align:right;font-weight:700;font-size:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .insight{margin-top:16px;padding:14px 16px;border-left:4px solid var(--accent);background:#eef2ff;border-radius:8px;font-size:15px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .method{margin-top:16px;font-size:14px;color:#334155}
+  .method summary{cursor:pointer;font-weight:700}
+  .method code{background:#f1f5f9;padding:1px 5px;border-radius:5px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
+  footer a{color:var(--brand);font-weight:600;text-decoration:none}
+  @media (max-width:900px){.lab{grid-template-columns:1fr 1fr}.grid3,.kpis{grid-template-columns:1fr}.bar{grid-template-columns:100px 1fr 90px}}
+  @media print{header .controls,.actions,.method{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1 data-i18n="title">What does one lab result really cost?</h1>
+      <p data-i18n="tagline">The reagent price on the quote is only part of the story. Controls, calibrations, repeats, waste, the analyser itself and its service contract all end up in the cost of every result. Compare up to three analysers on the number that matters.</p>
+    </div>
+    <div class="controls">
+      <div class="seg" id="lang"><button data-l="en" class="on">EN</button><button data-l="fr">FR</button></div>
+      <select class="cur" id="cur" aria-label="Currency">
+        <option value="DZD">DZD</option><option value="EUR">EUR</option><option value="USD">USD</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card lab">
+    <h2 data-i18n="labTitle">Your laboratory</h2>
+    <div><label data-i18n="testsDay">Patient tests per day</label><input type="number" id="testsDay" min="0" step="1"></div>
+    <div><label data-i18n="daysYear">Working days per year</label><input type="number" id="daysYear" min="1" step="1"></div>
+    <div><label data-i18n="price">Price charged per test</label><input type="number" id="price" min="0" step="any"><div class="hint" data-i18n="priceHint">What the patient or payer pays</div></div>
+    <div><label data-i18n="years">Depreciation period (years)</label><input type="number" id="years" min="1" step="1"></div>
+  </section>
+
+  <section class="grid3" id="analysers"></section>
+
+  <section class="card result">
+    <h3 data-i18n="resTitle">True cost per reportable result</h3>
+    <div class="sub" data-i18n="resSub">Everything the lab spends in a year, divided by the results it actually reports.</div>
+    <div class="kpis" id="kpis" style="margin-top:14px"></div>
+
+    <div class="bars" id="bars"></div>
+    <div class="legend" id="legend"></div>
+
+    <div class="insight" id="insight"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="share" data-i18n="share">Copy link to this scenario</button>
+      <button class="btn ghost" id="print" data-i18n="print">Print / save as PDF</button>
+      <button class="btn ghost" id="reset" data-i18n="reset">Reset example</button>
+    </div>
+
+    <details class="method">
+      <summary data-i18n="methodTitle">How the calculation works</summary>
+      <div id="methodBody"></div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">Built by</span> <a href="https://www.linkedin.com/in/adil-amroune-15874a183">Adil Amroune</a> ·
+  <a href="https://github.com/dinargpt">GitHub</a> · <span data-i18n="disclaimer">Example values only. Enter the figures from your own quotes.</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const T = {
+  en:{title:"What does one lab result really cost?",
+    tagline:"The reagent price on the quote is only part of the story. Controls, calibrations, repeats, waste, the analyser itself and its service contract all end up in the cost of every result. Compare up to three analysers on the number that matters.",
+    labTitle:"Your laboratory",testsDay:"Patient tests per day",daysYear:"Working days per year",price:"Price charged per test",priceHint:"What the patient or payer pays",years:"Depreciation period (years)",
+    gReag:"Reagents",reagent:"Reagent cost per test",waste:"Reagent lost (dead volume, expiry) %",repeat:"Repeat / rerun rate %",cons:"Consumables per test",
+    gQC:"Quality",qcDay:"Control tests per day",calMonth:"Calibrations per month",calCost:"Cost per calibration",
+    gEq:"Equipment",capex:"Analyser price",capexHint:"0 if placed under reagent rental",service:"Service contract per year",
+    resTitle:"True cost per reportable result",resSub:"Everything the lab spends in a year, divided by the results it actually reports.",
+    perResult:"per result",quoted:"Quoted reagent price",hidden:"Hidden cost",annual:"Annual cost",margin:"Margin per test",profit:"Annual margin",payback:"Analyser paid back in",months:"months",month:"month",noPay:"not paid back",na:"—",best:"Lowest cost",
+    cReag:"Reagents",cWaste:"Waste & repeats",cQC:"Controls",cCal:"Calibration",cCons:"Consumables",cEq:"Analyser & service",
+    share:"Copy link to this scenario",print:"Print / save as PDF",reset:"Reset example",copied:"Link copied. Anyone who opens it sees this exact scenario.",
+    insight:(b,w,diff,yr,gap)=>`<b>${b}</b> is the cheapest option: <b>${diff}</b> less per result than ${w}, or <b>${yr}</b> saved every year at your volume. Hidden costs add <b>${gap}</b> on top of the quoted reagent price for this analyser.`,
+    insightOne:(gap)=>`Hidden costs add <b>${gap}</b> on top of the quoted reagent price.`,
+    methodTitle:"How the calculation works",
+    method:`<p><b>Reportable results per year</b> = patient tests per day × working days.</p>
+      <p><b>Tests actually run</b> = reportable results × (1 + repeat rate) + control tests per day × working days.</p>
+      <p><b>Reagent spend</b> = tests run × reagent cost ÷ (1 − reagent lost %). Calibration = calibrations per month × 12 × cost. Consumables = tests run × cost per test.</p>
+      <p><b>Analyser</b> = price ÷ depreciation years, plus the yearly service contract.</p>
+      <p><b>True cost per result</b> = total yearly cost ÷ reportable results. <b>Hidden cost</b> = true cost − quoted reagent price.</p>
+      <p>All figures stay in your browser. Nothing is sent anywhere.</p>`,
+    footer:"Built by",disclaimer:"Example values only. Enter the figures from your own quotes."},
+  fr:{title:"Combien coûte vraiment un résultat d'analyse ?",
+    tagline:"Le prix du réactif sur le devis ne dit pas tout. Contrôles, calibrations, reprises, pertes, l'automate lui-même et son contrat de maintenance pèsent sur chaque résultat. Comparez jusqu'à trois automates sur le chiffre qui compte.",
+    labTitle:"Votre laboratoire",testsDay:"Tests patients par jour",daysYear:"Jours travaillés par an",price:"Prix facturé par test",priceHint:"Ce que paie le patient ou l'organisme",years:"Durée d'amortissement (ans)",
+    gReag:"Réactifs",reagent:"Coût réactif par test",waste:"Réactif perdu (volume mort, péremption) %",repeat:"Taux de reprise %",cons:"Consommables par test",
+    gQC:"Qualité",qcDay:"Tests de contrôle par jour",calMonth:"Calibrations par mois",calCost:"Coût d'une calibration",
+    gEq:"Équipement",capex:"Prix de l'automate",capexHint:"0 si mis à disposition contre réactifs",service:"Contrat de maintenance par an",
+    resTitle:"Vrai coût par résultat rendu",resSub:"Tout ce que le labo dépense en un an, divisé par les résultats réellement rendus.",
+    perResult:"par résultat",quoted:"Prix réactif du devis",hidden:"Coût caché",annual:"Coût annuel",margin:"Marge par test",profit:"Marge annuelle",payback:"Automate remboursé en",months:"mois",month:"mois",noPay:"non remboursé",na:"—",best:"Le moins cher",
+    cReag:"Réactifs",cWaste:"Pertes et reprises",cQC:"Contrôles",cCal:"Calibration",cCons:"Consommables",cEq:"Automate et maintenance",
+    share:"Copier le lien de ce scénario",print:"Imprimer / enregistrer en PDF",reset:"Revenir à l'exemple",copied:"Lien copié. Toute personne qui l'ouvre voit exactement ce scénario.",
+    insight:(b,w,diff,yr,gap)=>`<b>${b}</b> est l'option la moins chère : <b>${diff}</b> de moins par résultat que ${w}, soit <b>${yr}</b> d'économie par an à votre volume. Les coûts cachés ajoutent <b>${gap}</b> au prix réactif du devis pour cet automate.`,
+    insightOne:(gap)=>`Les coûts cachés ajoutent <b>${gap}</b> au prix réactif du devis.`,
+    methodTitle:"Comment le calcul fonctionne",
+    method:`<p><b>Résultats rendus par an</b> = tests patients par jour × jours travaillés.</p>
+      <p><b>Tests réellement passés</b> = résultats rendus × (1 + taux de reprise) + tests de contrôle par jour × jours travaillés.</p>
+      <p><b>Dépense réactifs</b> = tests passés × coût réactif ÷ (1 − réactif perdu %). Calibration = calibrations par mois × 12 × coût. Consommables = tests passés × coût par test.</p>
+      <p><b>Automate</b> = prix ÷ durée d'amortissement, plus le contrat de maintenance annuel.</p>
+      <p><b>Vrai coût par résultat</b> = coût annuel total ÷ résultats rendus. <b>Coût caché</b> = vrai coût − prix réactif du devis.</p>
+      <p>Tous les chiffres restent dans votre navigateur. Rien n'est envoyé.</p>`,
+    footer:"Créé par",disclaimer:"Valeurs d'exemple. Saisissez les chiffres de vos propres devis."}
+};
+
+const DEFAULTS = {
+  lang:"en", cur:"DZD", testsDay:200, daysYear:300, price:300, years:5,
+  an:[
+    {name:"Analyser A · high throughput", reagent:120, waste:8, repeat:3, cons:10, qcDay:6, calMonth:4, calCost:6000, capex:4500000, service:350000},
+    {name:"Analyser B · compact", reagent:95, waste:15, repeat:5, cons:12, qcDay:6, calMonth:8, calCost:5000, capex:2200000, service:250000},
+    {name:"Analyser C · reagent rental", reagent:160, waste:6, repeat:3, cons:8, qcDay:4, calMonth:4, calCost:6000, capex:0, service:0}
+  ]
+};
+const FIELDS = [
+  ["gReag"],["reagent",""],["waste",""],["repeat",""],["cons",""],
+  ["gQC"],["qcDay",""],["calMonth",""],["calCost",""],
+  ["gEq"],["capex","capexHint"],["service",""]
+];
+const COLORS = ["var(--c1)","var(--c5)","var(--c2)","var(--c3)","var(--c6)","var(--c4)"];
+const PARTS = ["cReag","cWaste","cQC","cCal","cCons","cEq"];
+
+let S = load();
+
+function load(){
+  try{
+    if(location.hash.length>1){
+      const s = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+      if(s && s.an && s.an.length===3) return s;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+const t = k => T[S.lang][k];
+
+function money(v, digits){
+  const d = digits ?? (S.cur==="DZD" ? 0 : 2);
+  try{ return new Intl.NumberFormat(S.lang==="fr"?"fr-FR":"en-US",{style:"currency",currency:S.cur,maximumFractionDigits:d,minimumFractionDigits:d}).format(v); }
+  catch(e){ return v.toFixed(d)+" "+S.cur; }
+}
+function moneyBig(v){ return money(v, 0); }
+
+function buildAnalysers(){
+  const box = document.getElementById("analysers");
+  box.innerHTML = "";
+  S.an.forEach((a,i)=>{
+    const c = document.createElement("div");
+    c.className = "card an";
+    let h = `<input class="name" type="text" data-i="${i}" data-k="name" value="${a.name.replace(/"/g,"&quot;")}" aria-label="Name">`;
+    let open = false;
+    FIELDS.forEach(f=>{
+      if(f.length===1){ if(open) h+="</div>"; h+=`<div class="group">${t(f[0])}</div><div class="row2">`; open=true; return; }
+      const [k,hint] = f;
+      h += `<div><label>${t(k)}</label><input type="number" min="0" step="any" data-i="${i}" data-k="${k}" value="${a[k]}">${hint?`<div class="hint">${t(hint)}</div>`:""}</div>`;
+    });
+    if(open) h+="</div>";
+    c.innerHTML = h;
+    box.appendChild(c);
+  });
+  box.querySelectorAll("input").forEach(el=>el.addEventListener("input",e=>{
+    const i=+e.target.dataset.i, k=e.target.dataset.k;
+    S.an[i][k] = k==="name" ? e.target.value : (parseFloat(e.target.value)||0);
+    render(false);
+  }));
+}
+
+function calc(a){
+  const days = Math.max(1,S.daysYear), years = Math.max(1,S.years);
+  const reported = S.testsDay*days;
+  const patientRuns = reported*(1+a.repeat/100);
+  const qcRuns = a.qcDay*days;
+  const lossFactor = 1/Math.max(0.01,1-a.waste/100);
+  const base = reported*a.reagent;
+  const wasteRepeat = patientRuns*a.reagent*lossFactor - base;
+  const qc = qcRuns*a.reagent*lossFactor;
+  const cal = a.calMonth*12*a.calCost;
+  const cons = (patientRuns+qcRuns)*a.cons;
+  const eq = a.capex/years + a.service;
+  const parts = [base,wasteRepeat,qc,cal,cons,eq];
+  const total = parts.reduce((x,y)=>x+y,0);
+  const per = reported ? total/reported : 0;
+  const margin = S.price - per;
+  const variable = reported ? (total - eq)/reported : 0;
+  const monthlyCash = (S.price - variable)*reported/12 - a.service/12;
+  const payback = a.capex<=0 ? null : (monthlyCash>0 ? a.capex/monthlyCash : Infinity);
+  return {reported,parts,total,per,margin,profit:margin*reported,payback,gap:per-a.reagent};
+}
+
+function render(rebuild){
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ const v=t(el.dataset.i18n); if(typeof v==="string") el.textContent=v; });
+  document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===S.lang));
+  document.getElementById("cur").value = S.cur;
+  ["testsDay","daysYear","price","years"].forEach(k=>{ const el=document.getElementById(k); if(document.activeElement!==el) el.value=S[k]; });
+  if(rebuild) buildAnalysers();
+
+  const R = S.an.map(calc);
+  const valid = R.map((r,i)=>i).filter(i=>R[i].reported>0);
+  const best = valid.length ? valid.reduce((b,i)=>R[i].per<R[b].per?i:b, valid[0]) : 0;
+  const worst = valid.length ? valid.reduce((b,i)=>R[i].per>R[b].per?i:b, valid[0]) : 0;
+
+  document.getElementById("kpis").innerHTML = S.an.map((a,i)=>{
+    const r=R[i];
+    const pb = r.payback===null ? t("na") : (isFinite(r.payback) ? `${Math.ceil(r.payback)} ${Math.ceil(r.payback)===1?t("month"):t("months")}` : t("noPay"));
+    return `<div class="kpi ${i===best&&valid.length>1?"best":""}">
+      <div class="nm"><span>${esc(a.name)}</span>${i===best&&valid.length>1?`<span class="badge">${t("best")}</span>`:""}</div>
+      <div class="big">${money(r.per)}</div><div class="sub">${t("perResult")}</div>
+      <div class="lines">
+        <div><span>${t("quoted")}</span><span>${money(a.reagent)}</span></div>
+        <div><span>${t("hidden")}</span><span class="gap">+${money(r.gap)}</span></div>
+        <div><span>${t("annual")}</span><span>${moneyBig(r.total)}</span></div>
+        <div><span>${t("margin")}</span><span class="${r.margin>=0?"pos":"neg"}">${money(r.margin)}</span></div>
+        <div><span>${t("profit")}</span><span class="${r.profit>=0?"pos":"neg"}">${moneyBig(r.profit)}</span></div>
+        <div><span>${t("payback")}</span><span>${pb}</span></div>
+      </div></div>`;
+  }).join("");
+
+  const maxPer = Math.max(...R.map(r=>r.per),1);
+  document.getElementById("bars").innerHTML = S.an.map((a,i)=>{
+    const r=R[i];
+    const segs = r.parts.map((p,j)=>{ const w = r.reported? (p/r.reported)/maxPer*100 : 0; return `<span title="${t(PARTS[j])}: ${money(r.reported?p/r.reported:0)}" style="width:${Math.max(0,w)}%;background:${COLORS[j]}"></span>`; }).join("");
+    return `<div class="bar"><div class="lbl" title="${esc(a.name)}">${esc(a.name)}</div><div class="track">${segs}</div><div class="val">${money(r.per)}</div></div>`;
+  }).join("");
+  document.getElementById("legend").innerHTML = PARTS.map((p,j)=>`<span><i style="background:${COLORS[j]}"></i>${t(p)}</span>`).join("");
+
+  const ins = document.getElementById("insight");
+  if(valid.length>1 && best!==worst){
+    const diff = R[worst].per-R[best].per;
+    ins.innerHTML = t("insight")(esc(S.an[best].name), esc(S.an[worst].name), money(diff), moneyBig(diff*R[best].reported), money(R[best].gap));
+  } else {
+    ins.innerHTML = t("insightOne")(money(R[0].gap));
+  }
+  document.getElementById("methodBody").innerHTML = t("method");
+  history.replaceState(null,"","#"+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+["testsDay","daysYear","price","years"].forEach(k=>document.getElementById(k).addEventListener("input",e=>{S[k]=parseFloat(e.target.value)||0;render(false);}));
+document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",()=>{S.lang=b.dataset.l;render(true);}));
+document.getElementById("cur").addEventListener("change",e=>{S.cur=e.target.value;render(false);});
+document.getElementById("print").addEventListener("click",()=>window.print());
+document.getElementById("reset").addEventListener("click",()=>{const l=S.lang;S=JSON.parse(JSON.stringify(DEFAULTS));S.lang=l;render(true);});
+document.getElementById("share").addEventListener("click",async()=>{
+  const msg=t("copied");
+  try{ await navigator.clipboard.writeText(location.href); }catch(e){ const ta=document.createElement("textarea"); ta.value=location.href; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove(); }
+  const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2600);
+});
+render(true);
+</script>
+</body>
+</html>
